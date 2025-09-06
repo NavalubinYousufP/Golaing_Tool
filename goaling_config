@@ -1,0 +1,31 @@
+general:
+  input_excel_file: goaling_input.xlsx
+sheets:
+  baseline_sheet: baseline_sales
+  forecast_sheet: forecast
+  geo_detail_sheet: geo_details
+goal:
+  goal_growth_percent: 0.0727
+goal_setting:
+  growth_baseline_column: INDICATION_FACTOR_APPLIED_CURR13
+goal_distribution:
+- method: historical_contribution
+  weight: 0.75
+- method: growth
+  weight: 0.25
+outlier_handling:
+  method: std_dev_cap
+  upper_bound_sd: 2.5
+  lower_bound_sd: 1
+phasing:
+  nan: forecast_proportional
+baseline_structure:
+  week_columns_start_from: 45343
+  number_of_weeks: 13
+national_goal_calc:
+  filter_level_id: 1
+  use_weeks: latest
+  weeks_count: 13
+  indication_sheet: indication_factor
+  indication_merge_column: TERR_ID
+  indication_column: indication_factor
