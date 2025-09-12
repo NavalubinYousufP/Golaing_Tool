@@ -1,0 +1,68 @@
+general:
+  input_excel_file: C:\Users\U1021188\Python_Projects\Refined_Goaling_Tool_vE\data\input\goaling_input.xlsx
+sheets:
+  baseline_sheet: baseline_sales
+  geo_detail_sheet: geo_details
+  output_structure: output_structure
+GOAL:
+  GOAL_GROWTH_PERCENT: 0.0288
+Additional_components:
+  Additional_data_sheet: Additional_Factors
+baseline_definitions:
+  NATIONAL_GOAL:
+    expr: df[[f"PROD_SALES_{i}" for i in range(1,14)]].sum(axis=1) * df["INDICATION_FACTOR"]
+    comment: Latest indication factor applied 13 weeks sales
+  GROWTH_EXPECTATION:
+    expr: (df[[f"PROD_SALES_{i}" for i in range(1,14)]].sum(axis=1) * df["INDICATION_FACTOR"]).round(0)
+    comment: Growth baseline
+  EXTRA_METRIC_1:
+    expr: df[[f"PROD_SALES_{i}" for i in range(1,27)]].sum(axis=1)
+    comment: Latest 26 weeks sales
+  EXTRA_METRIC_2:
+    expr: df[[f"PROD_SALES_{i}" for i in range(1,14)]].sum(axis=1)
+    comment: Latest 13 weeks sales
+  EXTRA_METRIC_3:
+    expr: ''
+    comment: ''
+NATIONAL_GOAL:
+  METHOD: brand_forecast_growth_based
+  EXPR: NATIONAL_GOAL_BASELINE*(1+GOAL_GROWTH_PERCENT)
+goal_distribution:
+  GOAL_DISTRIBUTION_1:
+    expr: (df[[f"PROD_SALES_{i}" for i in range(1,27)]].sum(axis=1) * df["INDICATION_FACTOR"]).round(0)
+    weight: 0.75
+    comment: 'indication applied latest 26 weeks sales '
+  GOAL_DISTRIBUTION_2:
+    expr: ((( (df[[f'PROD_SALES_{i}' for i in range(1,14)]].sum(axis=1).round(0) *
+      df['INDICATION_FACTOR']) - (df[[f'PROD_SALES_{i}' for i in range(14,27)]].sum(axis=1).round(0)
+      * df['INDICATION_FACTOR']) ) / (df[[f'PROD_SALES_{i}' for i in range(14,27)]].sum(axis=1).round(0)
+      * df['INDICATION_FACTOR'] ) ).round(4) * (df[[f'PROD_SALES_{i}' for i in range(1,14)]].sum(axis=1).round(0)
+      * df['INDICATION_FACTOR']) + (df[[f'PROD_SALES_{i}' for i in range(1,14)]].sum(axis=1).round(0)
+      * df['INDICATION_FACTOR']) ).round(0)
+    weight: 0.25
+    comment: growth sales dupixent
+  GOAL_DISTRIBUTION_3:
+    expr: ''
+    weight: ''
+    comment: even allocation is no more there
+outlier_handling:
+  method: BASED_ON_STANDARD_DEVIATION
+  upper_bound:
+    expr: Average_goal_growth*(2*Standard_deviation)
+  lower_bound:
+    expr: Average_goal_growth*(2*Standard_deviation)
+  redistribution:
+    flag: 'Yes'
+  redistribution_metric:
+    expr: df[[f"PROD_SALES_{i}" for i in range(1,14)]].sum(axis=1)
+  iteration_count:
+    ? ''
+    : 3
+goal_phasing:
+  Method: Forecast_distribution
+  month_1:
+    July'25: 0.3392
+  month_2:
+    Aug'25: 0.3359
+  month_3:
+    Sep'25: 0.3249
